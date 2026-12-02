@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 
 - An AU PS 1.1.0-draft suite, `au_ps_v110_draft` ("AU PS 1.1.0-draft Test Suite"), alongside `au_ps_v100`. It validates against the registry package `hl7.fhir.au.ps#1.1.0-draft` (which depends on IPS 2.0.1 and AU Core 3.0.0-preview1), with metadata generated from that package in `lib/au_ps_inferno/generated/1.1.0-draft/` and its config in `config.1.1.0-draft.json`.
