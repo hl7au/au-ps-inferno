@@ -64,23 +64,57 @@ module AUPSTestKit
         end
       end
 
+      # One entry per AU PS profile, labelled with the first section that allows it and carrying
+      # every section among +sections_codes+ whose entries may hold it (+:section_codes+).
       def sections_profiles(sections_codes)
-        uniq_profiles = Set.new
-        raw_sections_profiles(sections_codes).filter do |profile|
+        profiles = {}
+        raw_sections_profiles(sections_codes).each do |profile|
           _, profile_url = profile[:profile].split('|', 2)
-          next false unless profile_url.present? && profile_url.start_with?(AU_PS_PROFILE_BASE_URL)
-          next false if uniq_profiles.include?(profile_url)
+          next unless profile_url.present? && profile_url.start_with?(AU_PS_PROFILE_BASE_URL)
 
-          uniq_profiles.add(profile_url)
-          true
+          if profiles.key?(profile_url)
+            profiles[profile_url][:section_codes] |= [profile[:section_code]]
+          else
+            profiles[profile_url] = profile.merge(section_codes: [profile[:section_code]])
+          end
+        end
+        profiles.values
+      end
+
+      # The resources a profile's Must Support check applies to: entries of the sections that
+      # allow the profile, of the profile's resource type, and in the profile's entry slice.
+      # Without the section and slice scoping, every Observation in the checked sections (a
+      # pregnancy status, say) was held to the AU PS Smoking Status profile's fixed code.
+      def resources_for_profile(section_profile, bundle_resource, resource_type, profile_url)
+        filters = metadata_manager.resource_filters_for(section_profile[:profile])
+
+        section_entry_resources(section_profile[:section_codes], bundle_resource).filter do |resource|
+          resource.resourceType == resource_type && in_profile_slice?(resource, profile_url, filters)
         end
       end
 
-      def resources_to_check_ms(sections_codes:, bundle_resource:)
-        composition_resource = bundle_resource.composition_resource
-
-        entry_references = composition_resource.entry_references_by_codes(sections_codes)
+      def section_entry_resources(section_codes, bundle_resource)
+        entry_references = bundle_resource.composition_resource.entry_references_by_codes(section_codes)
         bundle_resource.resources_by_references(entry_references)
+      end
+
+      # A resource is in the profile's slice when it claims the profile in +meta.profile+ or
+      # matches every filter the generator recorded for the profile (the slice's fixed codes,
+      # from +resources_filters+ in composition_metadata.yaml). A profile without filters takes
+      # every resource of its type.
+      def in_profile_slice?(resource, profile_url, filters)
+        return true if filters.blank?
+
+        claims_profile?(resource, profile_url) || filters.all? { |filter| matches_filter?(resource, filter) }
+      end
+
+      def claims_profile?(resource, profile_url)
+        Array(resource.meta&.profile).any? { |claimed| claimed.to_s.split('|').first == profile_url }
+      end
+
+      def matches_filter?(resource, filter)
+        expected = Array(filter['value'] || filter[:value]).map(&:to_s)
+        resolve_path(resource, filter['path'] || filter[:path]).any? { |value| expected.include?(value.to_s) }
       end
 
       def result_has?(results, result_type)
@@ -91,8 +125,8 @@ module AUPSTestKit
         result_has?(results, 'error')
       end
 
-      def check_ms_elements_populated_against_profiles(sections_profiles, resources_to_check_ms, all_present: false)
-        sections_profiles.map { |profile| process_profile(profile, resources_to_check_ms, all_present:) }
+      def check_ms_elements_populated_against_profiles(sections_profiles, bundle_resource, all_present: false)
+        sections_profiles.map { |profile| process_profile(profile, bundle_resource, all_present:) }
       end
 
       def normalize_resource_type_and_profile(profile)
@@ -124,9 +158,9 @@ module AUPSTestKit
         }
       end
 
-      def process_profile(section_profile, resources_to_check_ms, all_present: false)
+      def process_profile(section_profile, bundle_resource, all_present: false)
         profile_info_str, filtered_resources, _, profile_url =
-          build_profile_context(section_profile, resources_to_check_ms)
+          build_profile_context(section_profile, bundle_resource)
         return report_missing_resources(profile_info_str) if filtered_resources.blank?
 
         profile_metadata = group_metadata_for(profile_url)
@@ -136,17 +170,13 @@ module AUPSTestKit
         outcome[:status]
       end
 
-      def build_profile_context(section_profile, resources_to_check_ms)
+      def build_profile_context(section_profile, bundle_resource)
         resource_type_and_profile = normalize_resource_type_and_profile(section_profile[:profile])
         resource_type, profile_url = resource_type_and_profile.values_at(:resource_type, :profile_url)
         profile_info_str = msg_line('Profile', "#{resource_type} — #{profile_url}")
-        filtered_resources = resources_by_type(resources_to_check_ms, resource_type)
+        filtered_resources = resources_for_profile(section_profile, bundle_resource, resource_type, profile_url)
 
         [profile_info_str, filtered_resources, resource_type, profile_url]
-      end
-
-      def resources_by_type(resources, resource_type)
-        resources.filter { |resource| resource.resourceType == resource_type }
       end
 
       def group_metadata_for(profile_url)
@@ -190,9 +220,7 @@ module AUPSTestKit
       end
 
       def composition_section_check_ms_pass?(sections_codes:, bundle_resource:, all_present: false)
-        results = check_ms_elements_populated_against_profiles(sections_profiles(sections_codes),
-                                                               resources_to_check_ms(sections_codes: sections_codes,
-                                                                                     bundle_resource: bundle_resource),
+        results = check_ms_elements_populated_against_profiles(sections_profiles(sections_codes), bundle_resource,
                                                                all_present:)
         !results_error?(results)
       end

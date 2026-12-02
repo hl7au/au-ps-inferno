@@ -65,6 +65,19 @@ module AUPSTestKit
       composition_metadata[:attester]
     end
 
+    # The filters that pick a section entry's resources for one entry profile (the profile's
+    # slice in the section, such as a fixed +code.coding.code+), as written by the generator
+    # into +resources_filters+.
+    #
+    # @param resource_profile [String] +<ResourceType>|<profile url>+
+    # @return [Array<Hash>] each with +path+ and +value+ (a value or an array of values)
+    def resource_filters_for(resource_profile)
+      entry = (composition_metadata[:resources_filters] || []).find do |filter|
+        filter[:resource_profile] == resource_profile
+      end
+      entry ? entry[:filters] : []
+    end
+
     def address_profile_elements
       composition_metadata[:address_profile_elements] || []
     end
