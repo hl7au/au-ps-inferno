@@ -17,6 +17,7 @@
 ### Fixed
 
 - The `Bundle.signature.targetFormat` canonicalization MIME type suppression also matches a value with whitespace after the semicolon (`application/fhir+json; canonicalization=...`), as the AU PS 1.1.0-draft build writes it in `Bundle-aups-referral-endoconsult-autogen`. Without it, the known validator false positive was reported on that example.
+- The section Must Support checks (Mandatory, Recommended and Optional Sections) held every resource of a profile's type in the checked sections to that profile, so the AU PS Smoking Status check also ran on the pregnancy status Observation in the History of Pregnancy section and reported its fixed `code.coding.code` as missing. The Optional Sections test failed on the IG's own `Bundle-aups-referral-endoconsult-curated` and `-autogen` examples for that reason. A profile's check now covers only the entries of the sections that allow it and, for a profile with a fixed code or category (the generated `resources_filters`), only the resources that carry it or claim the profile in `meta.profile`.
 
 ### Removed
 
