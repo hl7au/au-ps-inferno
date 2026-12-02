@@ -96,6 +96,37 @@ RSpec.describe AUPSTestKit::SuppressedValidationMessages do
     end
   end
 
+  context 'when the targetFormat has a space after the semicolon, as in the AU PS 1.1.0-draft build' do
+    # The 1.1.0-draft build of the same example writes
+    # "application/fhir+json; canonicalization=...", so the validator quotes the value with the space.
+    let(:messages) do
+      fixture_messages('referral-endoconsult-autogen').map do |message|
+        Inferno::Entities::Message.new(type: message.type,
+                                       message: message.message.gsub(';canonicalization=', '; canonicalization='))
+      end
+    end
+
+    it 'still suppresses the Bundle.signature.targetFormat MimeType false positives' do
+      target_format_errors = messages.select do |message|
+        message.type == 'error' && message.message.include?('Bundle.signature.targetFormat')
+      end
+
+      expect(target_format_errors.size).to eq(2)
+      expect(target_format_errors.map(&:message)).to all(include('application/fhir+json; canonicalization='))
+      expect(target_format_errors).to all(satisfy { |message| validator.exclude_message.call(message) })
+    end
+
+    it 'does not suppress a targetFormat that is not a FHIR canonicalization MIME type' do
+      other_format = Inferno::Entities::Message.new(
+        type: 'error',
+        message: "Bundle/x: Bundle.signature.targetFormat: The value provided ('application/fhir+json; " \
+                 "charset=utf-8') was not found in the value set 'MimeType' (http://hl7.org/fhir/ValueSet/mimetypes|4.0.1)"
+      )
+
+      expect(validator.exclude_message.call(other_format)).to be false
+    end
+  end
+
   context 'with a non-conformant Observation in the Bundle' do
     let(:messages) { fixture_messages('referral-endoconsult-autogen-broken-observation') }
 
