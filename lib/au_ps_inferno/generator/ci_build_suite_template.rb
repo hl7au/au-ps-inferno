@@ -36,7 +36,7 @@ module AUPSTestKit
           define_au_ps_suite(
             SUITE_VERSION,
             title: "AU PS #{IG_VERSION} Test Suite (tracks the CI build)",
-            description: 'Validates AU PS (Australian Primary Care and Shared Health) bundles, ' \
+            description: 'Validates AU PS (AU Patient Summary) bundles, ' \
                          'compositions, sections, and server CapabilityStatement support against the ' \
                          'continuous-integration build of the implementation guide ' \
                          '(https://build.fhir.org/ig/hl7au/au-fhir-ps/), not a published release. ' \

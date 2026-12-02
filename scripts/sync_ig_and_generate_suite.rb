@@ -57,7 +57,7 @@ def suite_class_source(new_version) # rubocop:disable Metrics/MethodLength
     require_relative 'au_ps_suite_definition'
 
     module AUPSTestKit
-      # Test suite for the AU PS (Australian Primary Care and Shared Health) Implementation Guide #{new_version}.
+      # Test suite for the AU PS (AU Patient Summary) Implementation Guide #{new_version}.
       class #{class_name} < Inferno::TestSuite
         IG_VERSION = '#{new_version}'
         SUITE_VERSION = SuiteVersion.new(key: '#{new_version}', ig_version: IG_VERSION)
@@ -67,7 +67,7 @@ def suite_class_source(new_version) # rubocop:disable Metrics/MethodLength
         define_au_ps_suite(
           SUITE_VERSION,
           title: "AU PS \#{IG_VERSION} Test Suite",
-          description: 'Validates AU PS (Australian Primary Care and Shared Health) bundles, ' \\
+          description: 'Validates AU PS (AU Patient Summary) bundles, ' \\
                        'compositions, sections, and server CapabilityStatement support for the ' \\
                        "\#{IG_VERSION} implementation guide."
         )
