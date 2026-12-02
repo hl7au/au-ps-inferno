@@ -90,6 +90,15 @@ RSpec.describe 'AU PS suite versions' do
       expect(suite.fhir_validators[:default].first.igs).to eq(['hl7.fhir.au.ps#1.0.0'])
     end
 
+    it 'include au_ps_v110_draft for the 1.1.0-draft IG, validated against the registry package id' do
+      suite = Inferno::Repositories::TestSuites.new.find('au_ps_v110_draft')
+
+      expect(suite.title).to eq('AU PS 1.1.0-draft Test Suite')
+      expect(suite::SUITE_VERSION).to eq(AUPSTestKit::SuiteVersion.new(key: '1.1.0-draft', ig_version: '1.1.0-draft'))
+      expect(suite.fhir_validators[:default].first.igs).to eq(['hl7.fhir.au.ps#1.1.0-draft'])
+      expect(suite::SUITE_VERSION.profile_version).to eq('1.1.0-draft')
+    end
+
     it 'hand every runnable the metadata and IG version of its own suite' do
       au_ps_suites.each do |suite|
         expected = suite::SUITE_VERSION.runnable_options
