@@ -5,6 +5,7 @@ This is an [Inferno](https://inferno-framework.github.io/inferno-core/) test kit
 
 **Currently available versions:**
 1. [1.0.0](https://hl7.org.au/fhir/ps/1.0.0)
+2. [1.1.0-draft](https://hl7.org.au/fhir/ps/1.1.0-draft)
 
 ## Use Inferno as a service
 You can test your FHIR server using this link [https://inferno.hl7.org.au/test-kits/au-ps](https://inferno.hl7.org.au/test-kits/au-ps/)
@@ -51,6 +52,8 @@ The generator reads the version's package archive, writes `lib/au_ps_inferno/gen
 ### Adding a new IG release
 
 Run the [Sync IG Package workflow](https://github.com/hl7au/au-ps-inferno/actions/workflows/sync-ig-package.yaml) (`scripts/sync_ig_and_generate_suite.rb`). When the FHIR package registry has an AU PS release newer than the newest released version the kit carries, it adds the new release alongside the existing ones: it downloads the package into `lib/au_ps_inferno/igs/`, writes `config.<version>.json`, scaffolds `lib/au_ps_inferno/suite/au_ps_v<digits>.rb`, registers it in `lib/au_ps_inferno.rb`, generates its metadata and opens a pull request. Existing suites, their ids and their sessions are not changed.
+
+The workflow takes the package the registry tags `latest`, which is the newest release, so it does not add a draft or ballot such as `1.1.0-draft`. Add one by hand with the same functions: put the registry package at `lib/au_ps_inferno/igs/hl7.fhir.au.ps-<version>.tgz`, call `scaffold_new_version!` from `scripts/sync_ig_and_generate_suite.rb` with the explicit version, and run `bundle exec rake 'au_ps:generate[<version>]'`.
 
 ### The CI build suite
 

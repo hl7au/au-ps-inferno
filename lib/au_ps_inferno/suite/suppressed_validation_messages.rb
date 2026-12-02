@@ -27,7 +27,8 @@ module AUPSTestKit
   #
   # Added on top of the source (the last entries in LIST), confirmed against live Inferno runs:
   # - Bundle.signature.targetFormat MimeType errors for FHIR canonicalization MIME types
-  #   (validator false positive, see PR #107 review).
+  #   (validator false positive, see PR #107 review), with or without whitespace after the
+  #   semicolon before the canonicalization parameter.
   #
   # Deliberately never suppressed, whatever a future source says:
   # - "The entry resource did not match any of the allowed profiles (Type Observation: ...)" —
@@ -371,13 +372,13 @@ module AUPSTestKit
       },
       {
         type: 'error',
-        pattern: %r{Bundle\.signature\.targetFormat: The value provided \('application/fhir\+(?:json|xml);canonicalization=http://hl7\.org/fhir/canonicalization/(?:json|xml)(?:\#\w+)?'\) was not found in the value set 'MimeType' \(http://hl7\.org/fhir/ValueSet/mimetypes},
-        reason: 'Bundle.signature.targetFormat carries a FHIR canonicalization MIME type (e.g. application/fhir+json;canonicalization=http://hl7.org/fhir/canonicalization/json#document), which is valid for signatures but is not enumerated in the R4 MimeType value set (BCP-13), so the validator cannot resolve it. Validator false positive; the generator already filters the equivalent (\'json\') variant for AU Core. Seen on the IG\'s own Bundle-aups-referral-endoconsult-autogen example.',
+        pattern: %r{Bundle\.signature\.targetFormat: The value provided \('application/fhir\+(?:json|xml);\s*canonicalization=http://hl7\.org/fhir/canonicalization/(?:json|xml)(?:\#\w+)?'\) was not found in the value set 'MimeType' \(http://hl7\.org/fhir/ValueSet/mimetypes},
+        reason: 'Bundle.signature.targetFormat carries a FHIR canonicalization MIME type (e.g. application/fhir+json;canonicalization=http://hl7.org/fhir/canonicalization/json#document), which is valid for signatures but is not enumerated in the R4 MimeType value set (BCP-13), so the validator cannot resolve it. Validator false positive; the generator already filters the equivalent (\'json\') variant for AU Core. Seen on the IG\'s own Bundle-aups-referral-endoconsult-autogen example, written without a space after the semicolon in 1.0.0 and with one in the 1.1.0-draft build, so the pattern allows either.',
       },
       {
         type: 'error',
-        pattern: %r{Bundle\.signature\.targetFormat: The System URI could not be determined for the code 'application/fhir\+(?:json|xml);canonicalization=http://hl7\.org/fhir/canonicalization/(?:json|xml)(?:\#\w+)?' in the ValueSet 'http://hl7\.org/fhir/ValueSet/mimetypes},
-        reason: 'Bundle.signature.targetFormat carries a FHIR canonicalization MIME type (e.g. application/fhir+json;canonicalization=http://hl7.org/fhir/canonicalization/json#document), which is valid for signatures but is not enumerated in the R4 MimeType value set (BCP-13), so the validator cannot resolve it. Validator false positive; the generator already filters the equivalent (\'json\') variant for AU Core. Seen on the IG\'s own Bundle-aups-referral-endoconsult-autogen example.',
+        pattern: %r{Bundle\.signature\.targetFormat: The System URI could not be determined for the code 'application/fhir\+(?:json|xml);\s*canonicalization=http://hl7\.org/fhir/canonicalization/(?:json|xml)(?:\#\w+)?' in the ValueSet 'http://hl7\.org/fhir/ValueSet/mimetypes},
+        reason: 'Bundle.signature.targetFormat carries a FHIR canonicalization MIME type (e.g. application/fhir+json;canonicalization=http://hl7.org/fhir/canonicalization/json#document), which is valid for signatures but is not enumerated in the R4 MimeType value set (BCP-13), so the validator cannot resolve it. Validator false positive; the generator already filters the equivalent (\'json\') variant for AU Core. Seen on the IG\'s own Bundle-aups-referral-endoconsult-autogen example, written without a space after the semicolon in 1.0.0 and with one in the 1.1.0-draft build, so the pattern allows either.',
       }
     ].freeze
   end

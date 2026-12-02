@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
 ### Added
 
+- An AU PS 1.1.0-draft suite, `au_ps_v110_draft` ("AU PS 1.1.0-draft Test Suite"), alongside `au_ps_v100`. It validates against the registry package `hl7.fhir.au.ps#1.1.0-draft` (which depends on IPS 2.0.1 and AU Core 3.0.0-preview1), with metadata generated from that package in `lib/au_ps_inferno/generated/1.1.0-draft/` and its config in `config.1.1.0-draft.json`.
 - Added support for suppressing known, accepted FHIR validator messages (e.g. false positives or unavoidable terminology gaps) via the `SuppressedValidationMessages::LIST` list, applied to every AU PS suite (#38). The list is derived from the AU PS IG's `input/ignoreWarnings.txt` at the `release-1.0.0` tag. It keeps only messages Inferno can emit on a tester's instances (69 entries), and adds the `Bundle.signature.targetFormat` canonicalization MIME type false positive. The Bundle slice conformance error ("The entry resource did not match any of the allowed profiles") is never suppressed.
 - A suite tracking the AU PS CI build, `au_ps_ci_build` (a fixed id; the title shows the package version), validated against `hl7.fhir.au.ps#current`. The suite lives only on the long-lived `ci-build` branch; master and gems built from it carry the tooling that generates it but not the suite, and `lib/au_ps_inferno.rb` loads it only when `INFERNO_CI_BUILD_SUITES=true` and the suite file exists. The generator writes the whole suite class from `lib/au_ps_inferno/generator/ci_build_suite_template.rb`. `rake au_ps:ci_build:check|download|refresh[force]` regenerate it, and a daily Refresh CI Build Suite workflow merges master into `ci-build`, regenerates the suite when the CI build's `package.manifest.json` date changes or master moved, runs RuboCop and the unit specs, and pushes the branch only if they pass, never by pull request and never with a force-push. The tooling mirrors the AU Core kit's ci-build suite.
 
@@ -13,6 +16,11 @@
 - Support several AU PS IG versions side by side. Each version has its own generator config (`config.<key>.json`), its own generated metadata in `lib/au_ps_inferno/generated/<key>/`, and its own suite class with its own `IG_VERSION` constant; `AUPSTestKit::AUPSSuiteDefinition` assembles every version's suite from the shared groups and hands each one its metadata and IG version through Inferno's `config` options. The `au_ps_v100` suite, its ids and its behaviour are unchanged, which a structure snapshot spec now enforces.
 - `rake au_ps:generate` (formerly `generator:generate`, still accepted) takes an optional version key and otherwise generates every version. The config, folder and task names follow the AU Core kit's (`config.<key>.json`, `generated/<key>/`).
 - The Sync IG Package workflow adds a newly released IG version alongside the existing suites instead of rewriting the current one.
+
+### Fixed
+
+- The `Bundle.signature.targetFormat` canonicalization MIME type suppression also matches a value with whitespace after the semicolon (`application/fhir+json; canonicalization=...`), as the AU PS 1.1.0-draft build writes it in `Bundle-aups-referral-endoconsult-autogen`. Without it, the known validator false positive was reported on that example.
+- The section Must Support checks (Mandatory, Recommended and Optional Sections) held every resource of a profile's type in the checked sections to that profile, so the AU PS Smoking Status check also ran on the pregnancy status Observation in the History of Pregnancy section and reported its fixed `code.coding.code` as missing. The Optional Sections test failed on the IG's own `Bundle-aups-referral-endoconsult-curated` and `-autogen` examples for that reason. A profile's check now covers only the entries of the sections that allow it and, for a profile with a fixed code or category (the generated `resources_filters`), only the resources that carry it or claim the profile in `meta.profile`.
 
 ### Removed
 

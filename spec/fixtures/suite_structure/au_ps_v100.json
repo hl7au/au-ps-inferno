@@ -1,7 +1,7 @@
 {
   "id": "au_ps_v100",
   "title": "AU PS 1.0.0 Test Suite",
-  "description": "Validates AU PS (Australian Primary Care and Shared Health) bundles, compositions, sections, and server CapabilityStatement support for the 1.0.0 implementation guide.",
+  "description": "Validates AU PS (AU Patient Summary) bundles, compositions, sections, and server CapabilityStatement support for the 1.0.0 implementation guide.",
   "validators": {
     "default": [
       {
