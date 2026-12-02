@@ -14,6 +14,10 @@
 - `rake au_ps:generate` (formerly `generator:generate`, still accepted) takes an optional version key and otherwise generates every version. The config, folder and task names follow the AU Core kit's (`config.<key>.json`, `generated/<key>/`).
 - The Sync IG Package workflow adds a newly released IG version alongside the existing suites instead of rewriting the current one.
 
+### Fixed
+
+- The `Bundle.signature.targetFormat` canonicalization MIME type suppression also matches a value with whitespace after the semicolon (`application/fhir+json; canonicalization=...`), as the AU PS 1.1.0-draft build writes it in `Bundle-aups-referral-endoconsult-autogen`. Without it, the known validator false positive was reported on that example.
+
 ### Removed
 
 - `AUPSTestKit::IG_VERSION`. Each suite class now carries its own `IG_VERSION` (for 1.0.0, `AUPSTestKit::AUPSSuitePreview::IG_VERSION`); code that read the global constant fails at load.
