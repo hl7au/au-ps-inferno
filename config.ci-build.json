@@ -18,7 +18,7 @@
   "ci_build": {
     "package_url": "https://build.fhir.org/ig/hl7au/au-fhir-ps/package.tgz",
     "manifest_url": "https://build.fhir.org/ig/hl7au/au-fhir-ps/package.manifest.json",
-    "package_date": "20261118225516"
+    "package_date": "20261202095208"
   },
   "configs": {
     "generic": {},
